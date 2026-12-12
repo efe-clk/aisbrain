@@ -46,12 +46,16 @@ Bir sürümde kalmak için ortam değişkeni: `AISBRAIN_AVENOX_SURUM=3.25.2`
 |---|---|
 | `GITHUB_CLIENT_ID` | GitHub OAuth uygulamasının kimliği |
 | `GITHUB_CLIENT_SECRET` | GitHub OAuth uygulamasının gizli anahtarı (yalnız Coolify'da) |
-| `GIT_SSH_KEY` | `aisbrain-notes` için yazma izinli deploy key (özel anahtar) |
+| `GIT_SSH_KEY` | İsteğe bağlı. Boşsa `gitsync` kendi anahtarını üretir; açık anahtarı logda yazar |
 | `AISBRAIN_AVENOX_SURUM` | Boşsa son sürüm; doluysa o sürümde kalır |
 
 OAuth uygulaması: Homepage `https://aisbrain.romlab.dev`, callback `https://aisbrain.romlab.dev/.auth/github/callback`.
 
 OAuth bilgileri girilmeden kapı kimseyi içeri almaz.
+
+## Not yedeği için deploy key
+
+`gitsync` ilk açılışta bir SSH anahtarı üretir ve açık anahtarı loga yazar. O satır, `aisbrain-notes` deposunun Settings > Deploy keys sayfasına "Allow write access" işaretli olarak eklenir. Özel anahtar konteynerden çıkmaz.
 
 ## Yedek ve dışa aktarma
 

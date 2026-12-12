@@ -11,10 +11,18 @@ DAL="${GIT_SYNC_DAL:-main}"
 log() { echo "[git-sync $(date '+%F %T')] $*"; }
 
 anahtar_hazirla() {
-  [ -n "${GIT_SSH_KEY:-}" ] || return 1
   mkdir -p "$DURUM/ssh" && chmod 700 "$DURUM/ssh"
-  printf '%s\n' "$GIT_SSH_KEY" | tr -d '\r' > "$DURUM/ssh/id"
-  chmod 600 "$DURUM/ssh/id"
+  if [ -n "${GIT_SSH_KEY:-}" ]; then
+    # Dışarıdan verilen anahtar (isteğe bağlı)
+    printf '%s\n' "$GIT_SSH_KEY" | tr -d '\r' > "$DURUM/ssh/id"
+    chmod 600 "$DURUM/ssh/id"
+    ssh-keygen -y -f "$DURUM/ssh/id" > "$DURUM/ssh/id.pub" 2>/dev/null || true
+  elif [ ! -f "$DURUM/ssh/id" ]; then
+    # Anahtar konteynerin içinde üretilir, hiçbir yere kopyalanmaz.
+    ssh-keygen -q -t ed25519 -N "" -C "aisbrain-gitsync" -f "$DURUM/ssh/id"
+    log "yeni deploy anahtarı üretildi"
+  fi
+  log "aisbrain-notes deposuna yazma izniyle eklenecek açık anahtar: $(cat "$DURUM/ssh/id.pub")"
   # GitHub'ın yayımladığı SSH ana makine anahtarları (ed25519, ecdsa, rsa)
   cat > "$DURUM/ssh/known_hosts" <<'KH'
 github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
@@ -40,7 +48,7 @@ git remote get-url origin >/dev/null 2>&1 || git remote add origin "$UZAK"
 git remote set-url origin "$UZAK"
 
 ANAHTAR=0
-if anahtar_hazirla; then ANAHTAR=1; else log "GIT_SSH_KEY yok: yalnız yerel kayıt, gönderim yok"; fi
+anahtar_hazirla && ANAHTAR=1
 
 while true; do
   (
