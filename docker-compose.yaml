@@ -1,0 +1,54 @@
+# aisbrain: AvenoxBeyin (değiştirilmeden) + MCP köprüsü
+# Coolify'da "Docker Compose" uygulaması olarak kurulur. Alan adı yalnız `kapi` servisine verilir.
+services:
+  kapi:
+    # Giriş kapısı: GitHub ile oturum açtırır, yalnız izinli hesabı köprüye geçirir.
+    image: ghcr.io/sigbit/mcp-auth-proxy:v2.11.1
+    command: ["http://kopru:8000"]
+    environment:
+      - EXTERNAL_URL=https://aisbrain.romlab.dev
+      - NO_AUTO_TLS=true
+      - LISTEN=:80
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
+      - GITHUB_ALLOWED_USERS=efe-clk
+      - HTTP_STREAMING_ONLY=true
+      - TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - CONSENT_TITLE=aisbrain
+      - CONSENT_DESCRIPTION=Efe'nin kişisel AI beyni
+    volumes:
+      - kapi-veri:/data
+    depends_on:
+      - kopru
+    restart: unless-stopped
+
+  kopru:
+    # MCP köprüsü + AvenoxBeyin kasası. Dışarıya açılmaz, yalnız kapı erişir.
+    build: .
+    environment:
+      - AISBRAIN_ALAN_ADI=aisbrain.romlab.dev
+      - AISBRAIN_AVENOX_SURUM=${AISBRAIN_AVENOX_SURUM:-}
+    volumes:
+      - kasa:/kasa
+      - durum:/durum
+    restart: unless-stopped
+
+  gitsync:
+    # Notları belirli aralıklarla aisbrain-notes deposuna gönderir.
+    build: .
+    command: ["/app/bin/gitsync.sh"]
+    environment:
+      - GIT_SSH_KEY=${GIT_SSH_KEY:-}
+      - GIT_SYNC_UZAK=git@github.com:efe-clk/aisbrain-notes.git
+      - GIT_SYNC_ARALIK=600
+    volumes:
+      - kasa:/kasa
+      - durum:/durum
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+volumes:
+  kapi-veri:
+  kasa:
+  durum:
