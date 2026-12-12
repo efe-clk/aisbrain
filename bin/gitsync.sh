@@ -4,7 +4,7 @@
 set -u
 KASA="${AISBRAIN_KASA:-/kasa}"
 DURUM="${AISBRAIN_DURUM:-/durum}"
-ARALIK="${GIT_SYNC_ARALIK:-600}"
+ARALIK="${GIT_SYNC_ARALIK:-60}"
 UZAK="${GIT_SYNC_UZAK:-git@github.com:efe-clk/aisbrain-notes.git}"
 DAL="${GIT_SYNC_DAL:-main}"
 
@@ -58,9 +58,12 @@ while true; do
       git commit -q -m "kasa: $(date '+%F %T')" && log "değişiklikler kaydedildi"
     fi
   ) 9>"$DURUM/aisbrain-yazma.lock"
-  if [ "$ANAHTAR" = 1 ] && git rev-parse -q --verify HEAD >/dev/null; then
+  # Yalnızca gönderilmemiş kayıt varsa GitHub'a bağlanılır.
+  if [ "$ANAHTAR" = 1 ] && git rev-parse -q --verify HEAD >/dev/null \
+     && [ "$(git rev-parse HEAD)" != "$(git rev-parse -q --verify "refs/remotes/origin/$DAL" 2>/dev/null)" ]; then
     if git push -q origin "HEAD:$DAL" 2>/tmp/push.err; then
-      :
+      git update-ref "refs/remotes/origin/$DAL" HEAD
+      log "aisbrain-notes deposuna gönderildi"
     else
       log "gönderim başarısız: $(tail -c 400 /tmp/push.err)"
     fi

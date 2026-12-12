@@ -40,7 +40,7 @@ services:
     environment:
       - GIT_SSH_KEY=${GIT_SSH_KEY:-}
       - GIT_SYNC_UZAK=git@github.com:efe-clk/aisbrain-notes.git
-      - GIT_SYNC_ARALIK=600
+      - GIT_SYNC_ARALIK=60
     volumes:
       - kasa:/kasa
       - durum:/durum
