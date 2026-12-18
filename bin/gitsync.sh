@@ -5,7 +5,7 @@ set -u
 KASA="${AISBRAIN_KASA:-/kasa}"
 DURUM="${AISBRAIN_DURUM:-/durum}"
 ARALIK="${GIT_SYNC_ARALIK:-60}"
-UZAK="${GIT_SYNC_UZAK:-git@github.com:efe-clk/aisbrain-notes.git}"
+UZAK="${GIT_SYNC_UZAK:-git@github.com:hexionis/aisbrain-notes.git}"
 DAL="${GIT_SYNC_DAL:-main}"
 
 log() { echo "[git-sync $(date '+%F %T')] $*"; }

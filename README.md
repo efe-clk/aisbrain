@@ -11,9 +11,9 @@ Adres: `https://aisbrain.romlab.dev/mcp`
 
 | Servis | Görevi |
 |---|---|
-| `kapi` | [mcp-auth-proxy](https://github.com/sigbit/mcp-auth-proxy): GitHub ile giriş, yalnız `efe-clk` geçer |
+| `kapi` | [mcp-auth-proxy](https://github.com/sigbit/mcp-auth-proxy): GitHub ile giriş, yalnız `hexionis` geçer |
 | `kopru` | MCP sunucusu + AvenoxBeyin kasası (`/kasa`) |
-| `gitsync` | Kasada değişiklik varsa dakikada bir `efe-clk/aisbrain-notes` deposuna gönderir |
+| `gitsync` | Kasada değişiklik varsa dakikada bir `hexionis/aisbrain-notes` deposuna gönderir |
 
 Zamanlanmış görev (Coolify, `kopru` konteyneri, her gece 04:00): `python3 -m kopru.guncelle`
 
